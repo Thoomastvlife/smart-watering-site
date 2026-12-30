@@ -88,7 +88,7 @@ body.d1-page{margin:0;padding:0;background:#0b1912!important;color:#e8f5e9!impor
 </div>
 
 <div class="d1-card d1-wide"><h2>📈 三盆栽土壤濕度歷史變化趨勢（最近 100 筆）</h2><div class="d1-line-box"><canvas id="chartTrend"></canvas></div></div>
-<div class="d1-card d1-wide"><h2>🌡️ 環境溫濕度變化趨勢（最近 100 筆）</h2><div class="d1-line-box"><canvas id="chartEnv"></canvas></div></div>
+<div class="d1-card d1-wide"><h2>🌡️ 環境溫濕度變化趨勢（最近 100 筆）</h2><p id="envNote" hidden style="color:#ffcc80;font-size:13px">⚠️ 最近 100 筆沒有有效的溫濕度資料，請檢查 ESP32 與 DHT11。</p><div class="d1-line-box"><canvas id="chartEnv"></canvas></div></div>
 
 <div class="d1-card">
 <h2>📋 最近自動澆水事件紀錄</h2>
@@ -198,6 +198,8 @@ function renderDashboard(data) {
   drawLineChart("chartEnv", rows,
     [["溫度 (°C)", "temperature", "#ef5350", "y"], ["濕度 (%)", "humidity", "#42a5f5", "y1"]],
     { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } });
+
+  $("envNote").hidden = rows.some(r => clean(r.temperature) !== null || clean(r.humidity) !== null);
 
   const w = data.recentWaterings || [];
   $("wateringBody").innerHTML = w.length ? w.map(r => {
